@@ -1,107 +1,212 @@
-# AI Frontier & Market Intelligence Agent
+# AI Daily Evaluation Agent
 
-面向 AI 从业者、研究者、开发者、产品/创业者和市场观察者的多源情报 Agent。
+A rubric-based evaluation harness for AI news selection, report generation, and agent trajectory analysis.
 
-跟踪模型能力、API 价格、研究前沿、产品工作流、产业战略、资本市场、AI infra、硅谷 insider 信号和国内大模型生态。通过 Agent Harness 完成采集、筛选、证据约束生成、质量审查、语义去重、自动修复和发布门控。
+This repository started as an AI daily report generator. It now adds a dedicated evaluation layer that treats the whole daily-report agent as an object to measure: which candidate items were selected, whether the generated report is high quality, and whether the agent's decision trajectory is traceable.
 
-## 这是一个独立项目
+## Motivation
 
-本项目是一个独立的 AI Frontier & Market Intelligence Agent，不是一个上游插件或寄生仓库。
-- juya-ai-daily 只作为早期 AI 早报版式参考，不是运行依赖
-- 不接入原 juya-ai-daily 的 generate_readme.yml 等下游工作流
-- 不验证原下游 README/RSS/Pages
+An AI daily report should not be judged only by the final text. A polished summary can still hide weak source selection, unverifiable claims, inconsistent ranking, or a missing repair loop.
 
-系统的核心价值在于 Source Coverage + Evidence-Grounded Synthesis + Quality Gate + Repair Loop + Trace/Replay/Eval，而不是单次 LLM 总结。内容版式参考高质量 AI 早报，GitHub Issue / Markdown / JSON 是当前阶段的输出形式。
+This project evaluates three connected surfaces:
 
-## 它要回答的问题
+- Candidate news selection: should this item enter the daily?
+- Generated report quality: is the final report factual, dense, readable, useful, and safe?
+- Agent trajectory: can we audit the path from raw items to final acceptance?
 
-```
-1. 今天模型能力边界有没有变化？
-2. 哪些模型/API/订阅价格发生变化？哪个更划算？
-3. 哪些论文或 benchmark 暗示研究方向变化？
-4. 哪些产品/工具真正影响 AI 工作流？
-5. 哪些大厂/创业公司战略变化值得关注？
-6. 哪些 AI infra、GPU、云、推理框架、数据中心信号重要？
-7. 哪些资本市场/财报/capex 信号影响 AI 产业链？
-8. 硅谷 insider、VC、builder、社区在讨论什么？
-9. 国内大模型厂商和开发者生态发生了什么变化？
-10. 这些变化对 researcher / developer / founder / product / investor 分别意味着什么？
-```
+The goal is a portfolio-ready project for LLM Evaluation, Agent Evaluation, and Benchmark Engineering roles: clear rubrics, deterministic demo runs, structured outputs, and reproducible evaluation cases.
 
-## 系统架构
+## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│              AI Frontier & Market Intelligence Agent            │
-│                                                                  │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐        │
-│  │ Collector │→ │ Curator  │→ │  Writer  │→ │  Critic  │        │
-│  │ 56+ 源    │  │ 去重/排序 │  │ DeepSeek │  │ 幻觉检测 │        │
-│  │ content-  │  │ half-life│  │ evidence- │  │ 语义去重 │        │
-│  │ type aware│  │ scoring  │  │ grounded  │  │          │        │
-│  └──────────┘  └──────────┘  └──────────┘  └────┬─────┘        │
-│                                                  │              │
-│                           ┌──────────┐           │              │
-│                           │ Repairer │←──────────┘              │
-│                           │ 自动修复  │                           │
-│                           └──────────┘                           │
-│                                │                                 │
-│              ┌─────────────────┴──────────────┐                  │
-│              ↓                                ↓                  │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐                      │
-│  │ Publisher│  │   PDF    │→ │  Email   │                      │
-│  │ Issue #N │  │ Generator│  │ SMTP QQ  │                      │
-│  └──────────┘  └──────────┘  └──────────┘                      │
-│                                                                  │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐                      │
-│  │ Web 看板  │  │ 健康检查 │  │  告警    │                      │
-│  │ FastAPI   │  │ 源新鲜度 │  │ 邮件通知 │                      │
-│  └──────────┘  └──────────┘  └──────────┘                      │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    A[Raw Items] --> B[Candidate Scoring]
+    B --> C[Reranking]
+    C --> D[Report Generation]
+    D --> E[Critique]
+    E --> F[Revision]
+    F --> G[Evaluation Report]
+
+    B --> H[Candidate Evaluation JSON]
+    D --> I[Report Quality Evaluation JSON]
+    F --> J[Trajectory Evaluation JSON]
+    H --> G
+    I --> G
+    J --> G
 ```
 
-## Content Type 分类体系
+The existing `agent/` package still contains the daily-report pipeline:
 
-| 分类 | 说明 | weight | half-life |
-|------|------|--------|-----------|
-| official_release | 公司正式发布 | 1.35 | 48h |
-| official_docs | API/模型文档 | 1.35 | 168h |
-| pricing_page | 官方定价页 | 1.35 | 168h |
-| benchmark_tracker | 能力榜/性能榜 | 1.20 | 72h |
-| research_paper | 学术论文 | 1.05 | 120h |
-| china_model_official | 国内模型厂商发布 | 1.25 | 48h |
-| china_model_docs | 国内模型API文档 | 1.30 | 168h |
-| china_model_pricing | 国内模型定价 | 1.35 | 168h |
-| insider_media | 有编辑流程的insider报道 | 1.05 | 72h |
-| infra_signal | 推理框架/GPU/云 | 1.10 | 120h |
-| financial_report | 财报/IR/capex | 1.30 | 120h |
-| founder_signal | 创始人/高管观点 | 1.00 | 36h |
-| researcher_signal | 研究者观点 | 0.95 | 72h |
-| builder_signal | builder实践信号 | 0.90 | 72h |
-| tech_media | 科技媒体 | 0.85 | 36h |
-| vc_signal | VC/投资人信号 | 0.80 | 36h |
-| community_signal | 社区信号 | 0.75 | 24h |
+- `agent.cli`: main CLI for running, replaying, publishing, and deterministic eval.
+- `agent.pipelines.daily_report`: collect -> curate -> write -> critique -> publish -> eval -> repair.
+- `agent.harness.trace`: append-only JSONL traces for stage, tool, and LLM events.
+- `agent.eval.metrics`: deterministic checks for report artifacts.
+- `evals/news_heat`: a focused benchmark for news ranking/reranking quality.
+- `evaluation.artifact_loader`: maps stored `artifacts/` runs into evaluation schemas.
 
-## 质量保证
+The new `evaluation/` package is a lightweight layer on top of that system. It does not rewrite the pipeline.
 
-- **Publish Gate**: critic verdict + eval issues + semantic duplicates + repair failure
-- **Evidence Grounding**: 每条 item 标注 source_url, evidence_type, confidence  
-- **Content-Type-Aware Scoring**: 真正的 half-life 衰减公式 `exp(-ln(2)*age/hl)`
-- **Research Quota**: 论文保底 5 篇，backfill 机制
-- **Token Budget Policy**: 硬限制防止源扩展后 token 爆炸
+## Evaluation Dimensions
 
-## 快速开始
+### Candidate News Evaluation
+
+Scores whether a candidate AI news item deserves coverage.
+
+| Dimension | Meaning |
+|---|---|
+| `impact` | Importance for practitioners, researchers, founders, or product teams |
+| `novelty` | Newness, rarity, and non-obviousness |
+| `urgency` | Whether it needs to be covered now |
+| `audience_relevance` | Fit for the target daily-report audience |
+| `technical_depth` | Presence of methods, benchmark, API, repo, or implementation signal |
+| `source_reliability` | Trustworthiness of the source |
+| `coverage_value` | Final editorial value after overlap and usefulness checks |
+
+### Generated Report Evaluation
+
+Scores the generated daily report.
+
+| Dimension | Meaning |
+|---|---|
+| `factuality` | Source grounding and link consistency |
+| `information_density` | Signal per paragraph |
+| `structure` | Section clarity and ordering |
+| `readability` | Clear prose for the target audience |
+| `actionability` | Helps readers decide what to watch or do next |
+| `platform_fit` | Fit for daily/social publishing |
+| `risk_control` | Avoids hype, hallucination, and misleading certainty |
+
+### Agent Trajectory Evaluation
+
+Scores the full agent execution trace.
+
+| Dimension | Meaning |
+|---|---|
+| `task_completion` | Research, scoring, reranking, generation, critique, revision, finalization |
+| `decision_traceability` | Inputs, outputs, decisions, and rationales are visible |
+| `evidence_usage` | Source information is carried through the workflow |
+| `ranking_consistency` | Final ranking aligns with scores and rationales |
+| `self_correction` | Critique leads to meaningful revision |
+
+## Quick Start
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Run the evaluation demo without any API key:
+
+```bash
+python -m evaluation.runner --demo
+```
+
+The demo reads small juya-daily-derived evaluation cases:
+
+- `datasets/eval_cases/sample_news_items.json`
+- `datasets/eval_cases/sample_reports.json`
+- `datasets/eval_cases/sample_trajectories.json`
+
+You can also evaluate a stored real pipeline run from local artifacts:
+
+```bash
+python -m evaluation.runner --from-artifacts --run-id 2026-05-30
+```
+
+Both modes write:
+
+- `outputs/eval_runs/{run_id}/summary.json`
+- `outputs/eval_runs/{run_id}/evaluation_report.md`
+
+The default judge is `RuleBasedJudge`, so the demo is deterministic and offline-friendly.
+
+Optional LLM-as-a-judge entry point:
+
+```bash
+python -m evaluation.runner --demo --judge llm --provider mock
+```
+
+If no provider is configured, `LLMJudge` falls back to the rule-based judge so the project still runs.
+
+## Example Output
+
+```markdown
+# Evaluation Report
+
+- Evaluation Run ID: `eval-20260607-120000`
+- Judge: `rule_based`
+- Overall Score: **8.21/10**
+
+## Top Candidate Items
+
+1. `news_model_release_001` - 8.43/10 (keep)
+2. `news_agent_benchmark_002` - 8.08/10 (keep)
+
+## Failure Modes
+
+- No major trajectory failure modes detected in this demo run.
+```
+
+## Project Structure
+
+```text
+evaluation/
+  schemas.py          # Pydantic artifacts for candidates, reports, trajectories, run summaries
+  rubrics.py          # Central rubric dimensions, weights, and scoring anchors
+  judge.py            # RuleBasedJudge and optional LLMJudge
+  runner.py           # CLI runner: python -m evaluation.runner --demo
+  metrics.py          # Weighted score helpers
+  trajectory.py       # Lightweight trajectory logger
+  report_exporter.py  # JSON + Markdown export
+
+datasets/eval_cases/
+  sample_news_items.json
+  sample_reports.json
+  sample_trajectories.json
+
+outputs/eval_runs/
+  .gitkeep
+
+docs/
+  evaluation_design.md
+  failure_modes.md
+```
+
+## Why This Matters For LLM / Agent Evaluation
+
+This project demonstrates:
+
+- Benchmark construction: small, inspectable eval cases with expected evaluation surfaces.
+- Rubric design: explicit criteria, score anchors, and weights instead of vague LLM scoring.
+- LLM-as-a-judge readiness: a judge abstraction with prompts and JSON schema validation.
+- Evaluation harness design: repeatable CLI, structured artifacts, and Markdown reporting.
+- Trajectory logging: inputs, outputs, decisions, rationales, timing, and failure fields.
+- Failure mode analysis: incomplete traces, missing rationales, weak evidence use, and ignored critique.
+- Reproducible evaluation: no-key rule-based demo with stable sample datasets.
+
+## Existing Daily Pipeline
+
+The original daily-report agent can still be run with:
+
+```bash
+python -m agent.cli run --provider mock
+```
+
+With real provider configuration:
+
+```bash
 cp .env.example .env
-# 编辑 .env 填入 DEEPSEEK_API_KEY 等
 python -m agent.cli run --provider deepseek
 ```
 
-## 技术栈
+## Future Work
 
-Python 3.12+ · DeepSeek · Playwright · FastAPI · Pydantic v2 · Docker · GitHub Actions
+- Connect `LLMJudge` to a real model with calibration examples and judge agreement checks.
+- Add more data sources and evaluation cases across model releases, papers, products, policy, and infra.
+- Add human preference annotation for candidate selection and report quality.
+- Build a larger benchmark suite with gold labels and model/system comparisons.
+- Compare different models on the same daily-report task, including cost, latency, and failure modes.
 
 ## License
 

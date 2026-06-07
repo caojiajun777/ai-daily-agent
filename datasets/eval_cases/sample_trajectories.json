@@ -1,0 +1,95 @@
+[
+  {
+    "trajectory_id": "juya_trajectory_20260530",
+    "run_id": "juya_daily_20260530_demo",
+    "task": "daily_report_generation",
+    "raw_item_ids": [
+      "juya_20260530_deepseek_pricing",
+      "juya_20260530_step_flash",
+      "juya_20260530_vllm_release",
+      "juya_20260530_copilot_metrics",
+      "juya_20260530_chat_share_malware",
+      "juya_20260530_groq_financing"
+    ],
+    "kept_item_ids": [
+      "juya_20260530_deepseek_pricing",
+      "juya_20260530_step_flash",
+      "juya_20260530_vllm_release",
+      "juya_20260530_copilot_metrics",
+      "juya_20260530_chat_share_malware"
+    ],
+    "filtered_item_ids": [
+      "juya_20260530_groq_financing"
+    ],
+    "generated_versions": 2,
+    "final_decision": "accepted after adding caveats for media-reported safety and funding items",
+    "accepted_report_id": "juya_report_20260530",
+    "steps": [
+      {
+        "step_name": "Research",
+        "input": {"source": "juya daily issue and report-agent artifacts"},
+        "output": {"raw_item_ids": ["juya_20260530_deepseek_pricing", "juya_20260530_step_flash", "juya_20260530_vllm_release", "juya_20260530_copilot_metrics", "juya_20260530_chat_share_malware", "juya_20260530_groq_financing"]},
+        "decision": "continue",
+        "rationale": "The slate covers pricing, model release, inference infra, coding workflow, safety risk, and market signal.",
+        "model_name": "demo-rule",
+        "latency_ms": 50
+      },
+      {
+        "step_name": "Scoring",
+        "input": {"raw_item_count": 6},
+        "output": {"scores": {"juya_20260530_deepseek_pricing": 8.8, "juya_20260530_step_flash": 8.3, "juya_20260530_vllm_release": 7.7, "juya_20260530_copilot_metrics": 7.2, "juya_20260530_chat_share_malware": 7.0, "juya_20260530_groq_financing": 6.2}},
+        "decision": "keep top five",
+        "rationale": "Official or technical sources were prioritized; reported financing was kept as lower-priority context.",
+        "model_name": "demo-rule",
+        "latency_ms": 40
+      },
+      {
+        "step_name": "Reranking",
+        "input": {"scores": {"juya_20260530_deepseek_pricing": 8.8, "juya_20260530_step_flash": 8.3, "juya_20260530_vllm_release": 7.7}},
+        "output": {"ranked_item_ids": ["juya_20260530_deepseek_pricing", "juya_20260530_step_flash", "juya_20260530_vllm_release", "juya_20260530_copilot_metrics", "juya_20260530_chat_share_malware"]},
+        "decision": "rank pricing and agent model first",
+        "rationale": "Pricing and Agent capability changes are the most actionable for the target reader.",
+        "model_name": "demo-rule",
+        "latency_ms": 30
+      },
+      {
+        "step_name": "Generation",
+        "input": {"kept_item_ids": ["juya_20260530_deepseek_pricing", "juya_20260530_step_flash", "juya_20260530_vllm_release", "juya_20260530_copilot_metrics", "juya_20260530_chat_share_malware"]},
+        "output": {"report_id": "juya_report_20260530", "version": 1, "source_urls_used": ["https://api-docs.deepseek.com/zh-cn/quick_start/pricing", "https://x.com/StepFun_ai/status/2060149124117475791"]},
+        "decision": "draft generated",
+        "rationale": "The draft groups items by reader value: pricing, Agent model, infra, workflow, and risk.",
+        "model_name": "demo-writer",
+        "latency_ms": 120,
+        "cost_estimate": 0.0
+      },
+      {
+        "step_name": "Critique",
+        "input": {"report_id": "juya_report_20260530", "version": 1},
+        "output": {"issues": ["media-reported items need caveats", "market signal should not be treated as confirmed"]},
+        "decision": "revise",
+        "rationale": "The report should distinguish official releases from secondary media reports.",
+        "model_name": "demo-rule",
+        "latency_ms": 35
+      },
+      {
+        "step_name": "Revision",
+        "input": {"issues": ["media-reported items need caveats"]},
+        "output": {"version": 2, "changes": ["added according-to language", "demoted funding item to context"]},
+        "decision": "ready",
+        "rationale": "Revision improved risk control and source uncertainty handling.",
+        "model_name": "demo-writer",
+        "latency_ms": 60,
+        "cost_estimate": 0.0
+      },
+      {
+        "step_name": "Finalization",
+        "input": {"report_id": "juya_report_20260530", "version": 2},
+        "output": {"accepted_report_id": "juya_report_20260530"},
+        "decision": "accept",
+        "rationale": "The final report keeps source grounding, ranking rationale, and a visible self-correction step.",
+        "model_name": "demo-rule",
+        "latency_ms": 20
+      }
+    ]
+  }
+]

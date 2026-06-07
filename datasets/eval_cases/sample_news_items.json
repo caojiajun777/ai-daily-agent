@@ -1,0 +1,80 @@
+[
+  {
+    "item_id": "juya_20260530_deepseek_pricing",
+    "title": "DeepSeek-V4-Pro API 2.5 折优惠转为永久正式定价",
+    "url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing",
+    "source": "deepseek_pricing",
+    "source_type": "official_docs",
+    "published_at": "2026-05-23T00:00:00+08:00",
+    "summary": "DeepSeek 官方定价页显示，V4-Pro API 原 2.5 折优惠将在 5 月 31 日结束后转为永久正式定价，价格为原定价的 1/4。",
+    "content_type": "china_model_pricing",
+    "source_reliability": "high",
+    "target_audience": ["developer", "founder", "product"],
+    "tags": ["pricing", "model", "official", "cost"]
+  },
+  {
+    "item_id": "juya_20260530_step_flash",
+    "title": "阶跃星辰 Step 3.7 Flash 发布，聚焦智能体效率",
+    "url": "https://x.com/StepFun_ai/status/2060149124117475791",
+    "source": "x_stepfun",
+    "source_type": "official_social",
+    "published_at": "2026-05-30T14:10:36+00:00",
+    "summary": "Step 3.7 Flash 是 198B 参数 MoE 模型，约 11B 活跃参数，支持 256K 上下文，并在多个 Agent 评测中取得高分。",
+    "content_type": "official_release",
+    "source_reliability": "high",
+    "target_audience": ["developer", "researcher"],
+    "tags": ["model", "agent", "benchmark", "open-source"]
+  },
+  {
+    "item_id": "juya_20260530_vllm_release",
+    "title": "vLLM v0.22.0 发布，深度优化 DeepSeek V4 推理",
+    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.22.0",
+    "source": "vllm_releases",
+    "source_type": "github_release",
+    "published_at": "2026-05-29T11:16:35+00:00",
+    "summary": "vLLM v0.22.0 包含 459 次提交，重点优化 DeepSeek V4 推理，新增 NVFP4 融合 MoE、CUDA 图和推测解码相关支持。",
+    "content_type": "infra_signal",
+    "source_reliability": "high",
+    "target_audience": ["developer", "infra"],
+    "tags": ["inference", "open-source", "release", "deepseek"]
+  },
+  {
+    "item_id": "juya_20260530_copilot_metrics",
+    "title": "GitHub Copilot 用量指标 API 新增 AI 采用群体分类",
+    "url": "https://github.blog/changelog/2026-05-29-copilot-usage-metrics-api-adds-cohorts-for-ai-adoption",
+    "source": "github_copilot_changelog",
+    "source_type": "official_changelog",
+    "published_at": "2026-05-29T13:03:00+00:00",
+    "summary": "GitHub Copilot 用量指标 API 新增 AI 采用群体分类，帮助团队了解谁在使用 Copilot 以及如何使用。",
+    "content_type": "product_changelog",
+    "source_reliability": "high",
+    "target_audience": ["developer", "product"],
+    "tags": ["coding", "metrics", "api", "workflow"]
+  },
+  {
+    "item_id": "juya_20260530_chat_share_malware",
+    "title": "攻击者利用 ChatGPT 和 Claude 聊天分享功能传播恶意软件",
+    "url": "https://the-decoder.com/attackers-abuse-shared-chatgpt-and-claude-chats-to-spread-malware/",
+    "source": "the_decoder",
+    "source_type": "media_report",
+    "published_at": "2026-05-30T02:32:22+00:00",
+    "summary": "攻击者利用 ChatGPT 和 Claude 的聊天分享功能传播恶意软件，借助可信域名绕过部分安全工具检测。",
+    "content_type": "safety_eval",
+    "source_reliability": "medium",
+    "target_audience": ["developer", "product", "security"],
+    "tags": ["safety", "security", "risk", "chatgpt", "claude"]
+  },
+  {
+    "item_id": "juya_20260530_groq_financing",
+    "title": "AI 芯片初创公司 Groq 据报寻求 6.5 亿美元内部融资",
+    "url": "https://techcrunch.com/2026/05/29/after-nvidias-20b-not-acqui-hire-ai-chip-startup-groq-reportedly-raising-650m/",
+    "source": "techcrunch_ai",
+    "source_type": "media_report",
+    "published_at": "2026-05-29T09:27:13+00:00",
+    "summary": "据报道，AI 芯片初创公司 Groq 正在寻求 6.5 亿美元内部融资，并更专注于 AI 推理市场。",
+    "content_type": "insider_media",
+    "source_reliability": "medium",
+    "target_audience": ["founder", "market_watcher"],
+    "tags": ["funding", "inference", "chip", "reported"]
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "report_id": "juya_report_20260530",
+    "title": "AI 日报 | 2026年5月30日",
+    "date": "2026-05-30",
+    "source_item_ids": [
+      "juya_20260530_deepseek_pricing",
+      "juya_20260530_step_flash",
+      "juya_20260530_vllm_release",
+      "juya_20260530_copilot_metrics",
+      "juya_20260530_chat_share_malware",
+      "juya_20260530_groq_financing"
+    ],
+    "content": "## 要闻\n\nDeepSeek 官方定价页显示，DeepSeek-V4-Pro API 原 2.5 折优惠将在 5 月 31 日结束后转为永久正式定价，价格为原定价的 1/4。对成本敏感的开发者和 Agent 应用团队来说，这是直接影响模型选型的价格信号。Source: https://api-docs.deepseek.com/zh-cn/quick_start/pricing\n\n## 模型与 Agent\n\n阶跃星辰 Step 3.7 Flash 发布，聚焦智能体效率。该模型采用 198B 参数 MoE 架构，约 11B 活跃参数，并在 ClawEval、SimpleVQA Search、tau2-bench 等 Agent 相关评测中给出高分。下一步值得观察社区部署反馈和真实 Agent 任务稳定性。Source: https://x.com/StepFun_ai/status/2060149124117475791\n\n## 开发生态\n\nvLLM v0.22.0 深度优化 DeepSeek V4 推理，GitHub Copilot 用量指标 API 新增 AI 采用群体分类。这两条分别对应推理基础设施和 AI 编码工具的企业采用评估。Source: https://github.com/vllm-project/vllm/releases/tag/v0.22.0\n\n## 风险与市场\n\n据媒体报道，攻击者正在利用 ChatGPT 和 Claude 聊天分享功能传播恶意软件；Groq 据报寻求 6.5 亿美元内部融资。这类条目需要保留报道来源和不确定性，不应写成官方确认。"
+  }
+]
